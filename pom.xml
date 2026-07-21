@@ -21,7 +21,7 @@
         <java.version>17</java.version>
         <vaadin.version>24.10.8</vaadin.version>
         <camunda.version>8.9.12</camunda.version>
-        <archunit.version>1.4.1</archunit.version>
+        <archunit.version>1.4.2</archunit.version>
         <jacoco.version>0.8.13</jacoco.version>
         <spotless.version>2.44.4</spotless.version>
     </properties>
