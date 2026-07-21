@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+                  id="Definitions_IndustrialClaim"
+                  targetNamespace="https://github.com/pthanureddy/industrial-claims-workflow-platform">
+  <bpmn:process id="industrial-claim" name="Industrial claim handling" isExecutable="true">
+    <bpmn:startEvent id="claim-received" name="Claim received">
+      <bpmn:outgoing>flow-to-policy</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="validate-policy" name="Validate policy">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="validate-policy" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>flow-to-policy</bpmn:incoming>
+      <bpmn:outgoing>flow-to-policy-gateway</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="policy-gateway" name="Policy active?" default="flow-policy-exception">
+      <bpmn:incoming>flow-to-policy-gateway</bpmn:incoming>
+      <bpmn:outgoing>flow-policy-valid</bpmn:outgoing>
+      <bpmn:outgoing>flow-policy-exception</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="ai-triage" name="Guarded AI-assisted triage">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="ai-claim-triage" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>flow-policy-valid</bpmn:incoming>
+      <bpmn:outgoing>flow-to-review-gateway</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="review-gateway" name="Human review required?" default="flow-auto-record">
+      <bpmn:incoming>flow-to-review-gateway</bpmn:incoming>
+      <bpmn:outgoing>flow-human-review</bpmn:outgoing>
+      <bpmn:outgoing>flow-auto-record</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="expert-review" name="Expert claim review">
+      <bpmn:incoming>flow-human-review</bpmn:incoming>
+      <bpmn:outgoing>flow-review-to-record</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="record-decision" name="Record routing decision">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="record-decision" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>flow-auto-record</bpmn:incoming>
+      <bpmn:incoming>flow-review-to-record</bpmn:incoming>
+      <bpmn:outgoing>flow-complete</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="claim-routed" name="Claim routed">
+      <bpmn:incoming>flow-complete</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="policy-exception" name="Policy exception">
+      <bpmn:incoming>flow-policy-exception</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="flow-to-policy" sourceRef="claim-received" targetRef="validate-policy"/>
+    <bpmn:sequenceFlow id="flow-to-policy-gateway" sourceRef="validate-policy" targetRef="policy-gateway"/>
+    <bpmn:sequenceFlow id="flow-policy-valid" sourceRef="policy-gateway" targetRef="ai-triage">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">= policyValid = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="flow-policy-exception" sourceRef="policy-gateway" targetRef="policy-exception"/>
+    <bpmn:sequenceFlow id="flow-to-review-gateway" sourceRef="ai-triage" targetRef="review-gateway"/>
+    <bpmn:sequenceFlow id="flow-human-review" sourceRef="review-gateway" targetRef="expert-review">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">= humanReviewRequired = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="flow-auto-record" sourceRef="review-gateway" targetRef="record-decision"/>
+    <bpmn:sequenceFlow id="flow-review-to-record" sourceRef="expert-review" targetRef="record-decision"/>
+    <bpmn:sequenceFlow id="flow-complete" sourceRef="record-decision" targetRef="claim-routed"/>
+  </bpmn:process>
+</bpmn:definitions>
+

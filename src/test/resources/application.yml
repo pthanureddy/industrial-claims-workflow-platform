@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:claims-test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+
+camunda:
+  client:
+    enabled: false
+    deployment:
+      enabled: false
+
+claims:
+  camunda:
+    start-processes: false
+

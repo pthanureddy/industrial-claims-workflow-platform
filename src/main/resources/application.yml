@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: industrial-claims-workflow-platform
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:claims;MODE=PostgreSQL;DB_CLOSE_DELAY=-1}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  jackson:
+    default-property-inclusion: non_null
+
+camunda:
+  client:
+    enabled: ${CAMUNDA_CLIENT_ENABLED:false}
+    deployment:
+      enabled: ${CAMUNDA_DEPLOYMENT_ENABLED:false}
+    worker:
+      defaults:
+        max-jobs-active: 8
+        timeout: 30s
+
+claims:
+  camunda:
+    start-processes: ${CLAIMS_CAMUNDA_START_PROCESSES:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+server:
+  shutdown: graceful
+
