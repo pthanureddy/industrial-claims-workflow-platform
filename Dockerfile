@@ -5,7 +5,7 @@ RUN mvn --batch-mode dependency:go-offline
 COPY src ./src
 RUN mvn --batch-mode -Pproduction -DskipTests package
 
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 RUN addgroup -S claims && adduser -S claims -G claims
 WORKDIR /app
 COPY --from=build /workspace/target/industrial-claims-workflow-platform-*.jar app.jar
