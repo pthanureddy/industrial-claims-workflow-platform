@@ -4,6 +4,8 @@
 target/
 node_modules/
 frontend/generated/
+src/main/frontend/generated/
+src/main/frontend/index.html
 package.json
 package-lock.json
 types.d.ts
@@ -12,4 +14,3 @@ vite.generated.ts
 tsconfig.json
 artifacts/
 *.log
-
